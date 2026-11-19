@@ -1,0 +1,70 @@
+# Optimizador de compra para Cardmarket
+
+Extensión para Chrome y Edge que mejora el resultado del **Shopping Wizard** de Cardmarket (Magic: The Gathering). Busca cómo juntar pedidos para pagar menos envío y te dice exactamente qué cambiar antes de comprar.
+
+> Proyecto personal no oficial. No está afiliado a Cardmarket ni tiene su aprobación.
+
+## Cómo funciona
+
+1. Ejecutas el Shopping Wizard en Cardmarket como siempre.
+2. En la página de resultados aparece un panel. Al pulsar **Optimizar**, la extensión lee los pedidos, los precios y los gastos de envío reales.
+3. Te abre solo las cartas que merece la pena revisar: las de pedidos con una sola carta o en los que el envío cuesta más que las cartas. Pasas de una a otra con el botón **Siguiente**.
+4. En la última carta, **Calcular la compra** busca la combinación más barata y te muestra qué cartas quitar y añadir respecto al Wizard.
+
+Las cartas que no revisas mantienen la oferta del Wizard, así que el resultado nunca es peor que el original salvo por la regla del idioma (ver abajo).
+
+## Reglas de compra
+
+- Estado **EX o mejor**.
+- **Foil o no foil da igual**: manda el precio.
+- Se descartan las cartas firmadas, alteradas y los playsets.
+- Una carta en **inglés o español** gana si cuesta hasta **0,10 €** más que en otro idioma.
+- Una carta solo cambia de vendedor si el coste total baja, contando lo que suba el envío del vendedor nuevo.
+- A igualdad de coste se mantiene la oferta del Wizard para no pedirte cambios innecesarios.
+
+Las reglas están en [lib/core.js](lib/core.js).
+
+## Instalación
+
+1. Descarga o clona este repositorio.
+2. Abre `chrome://extensions` en Chrome o `edge://extensions` en Edge.
+3. Activa el **modo de desarrollador**.
+4. Pulsa **Cargar descomprimida** y elige la carpeta del proyecto.
+
+Tras actualizar el código, pulsa **Recargar** en la tarjeta de la extensión.
+
+## Privacidad
+
+- Todo se guarda en el almacenamiento local del navegador. No hay servidor propio.
+- La extensión solo lee las páginas de Cardmarket que tú abres y solo cambia de página cuando pulsas un botón.
+- Para conocer el nombre en inglés de cada carta consulta la API pública de [Scryfall](https://scryfall.com/docs/api). Solo envía el número de producto de Cardmarket, nunca datos de tu cuenta.
+- Nunca añade nada al carrito ni compra por ti.
+
+## Limitaciones
+
+- Solo considera los vendedores que aparecen en las ofertas cargadas de cada ficha. Puede existir una combinación mejor con vendedores que no se muestran.
+- El envío de pedidos de más de 25 € es una estimación si el Wizard no incluye ningún pedido así. Puedes ajustar las tarifas en la página del optimizador.
+- No revisa los pedidos de varias cartas en los que el envío cuesta menos que las cartas.
+- Si Cardmarket cambia el diseño de sus páginas, puede dejar de leerlas. Los selectores están en [lib/parser.js](lib/parser.js) y [lib/wizard.js](lib/wizard.js).
+- Confirma siempre el total en el carrito antes de pagar.
+
+## Estructura
+
+| Archivo | Función |
+|---|---|
+| `manifest.json` | Configuración de la extensión (Manifest V3) |
+| `wizard-content.js` | Panel en la página de resultados del Wizard |
+| `content.js` | Panel en las fichas de carta: captura ofertas y pasa a la siguiente |
+| `background.js` | Importa el resultado del Wizard y traduce los nombres con Scryfall |
+| `app.html`, `app.js`, `app.css` | Página del optimizador con el resultado |
+| `solver-worker.js` | Ejecuta el cálculo en segundo plano |
+| `lib/core.js` | Reglas de compra, tarifas de envío y modelo de optimización |
+| `lib/wizard.js` | Lectura de la página de resultados del Wizard |
+| `lib/parser.js` | Lectura de las ofertas en las fichas de carta |
+| `vendor/` | Solver [HiGHS](https://highs.dev) compilado para el navegador ([highs-js](https://github.com/lovasoa/highs-js)) |
+
+La compra óptima se calcula como un problema de programación lineal entera: elige cuántas copias comprar de cada oferta y qué tarifa de envío paga cada vendedor, minimizando precio más envíos.
+
+## Licencias de terceros
+
+El solver de `vendor/` se distribuye con licencia MIT. Ver [vendor/HIGHS-LICENSE.txt](vendor/HIGHS-LICENSE.txt).

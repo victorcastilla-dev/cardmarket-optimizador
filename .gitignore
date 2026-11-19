@@ -1,0 +1,22 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Extensión empaquetada y su clave privada (nunca subir la .pem)
+*.crx
+*.pem
+*.zip
+
+# Páginas de Cardmarket guardadas para pruebas: contienen datos de tu cuenta
+fixtures/
+*Cardmarket*.html
+
+# Dependencias y registros
+node_modules/
+*.log

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Optimizador de compra para Cardmarket",
+  "version": "0.2.0",
+  "description": "Mejora el resultado del Shopping Wizard de Cardmarket juntando pedidos para pagar menos envío.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://api.scryfall.com/*"],
+  "action": { "default_title": "Abrir optimizador" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.cardmarket.com/*/Magic/Cards/*"],
+      "js": ["lib/core.js", "lib/parser.js", "content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.cardmarket.com/*/Magic/Wants/ShoppingWizard/Results/*"],
+      "js": ["lib/core.js", "lib/wizard.js", "wizard-content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

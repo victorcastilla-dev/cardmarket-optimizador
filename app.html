@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimizador Cardmarket</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main>
+    <h1>Optimizador de compra</h1>
+    <p class="lead">Ejecuta el Shopping Wizard de Cardmarket y pulsa <strong>Optimizar</strong> en el panel que aparece en la página de resultados.</p>
+    <p id="wizardSummary" class="message" role="status"></p>
+
+    <section>
+      <h2>1. Tu lista</h2>
+      <label for="list">Una carta por línea, por ejemplo <code>4 Lightning Bolt</code></label>
+      <textarea id="list" rows="10" spellcheck="false"></textarea>
+      <div class="actions">
+        <button id="saveList" class="primary">Guardar lista</button>
+        <button id="clearData">Borrar todo</button>
+      </div>
+      <p id="listMessage" class="message" role="status"></p>
+    </section>
+
+    <section>
+      <h2>2. Captura de ofertas</h2>
+      <p>Abre la primera carta y usa el panel que aparece abajo a la derecha para pasar a la siguiente.</p>
+      <div class="actions">
+        <button id="startCapture" class="primary">Abrir siguiente carta</button>
+        <span id="progress" class="message" role="status"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Carta</th><th class="num">Copias</th><th class="num">Ofertas válidas</th><th>Estado</th></tr></thead>
+          <tbody id="captureBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Tarifas de envío</h2>
+      <p class="message">Al importar el Wizard se usan sus envíos reales. Estas tarifas solo se aplican a los países que no aparezcan en él.</p>
+      <div class="shipping-grid">
+        <div><h3>Desde España</h3><div id="shippingSpain"></div></div>
+        <div><h3>Desde el resto de la UE</h3><div id="shippingEu"></div></div>
+      </div>
+      <div class="actions">
+        <button id="saveShipping">Guardar tarifas</button>
+        <button id="resetShipping">Restaurar valores</button>
+        <span id="shippingMessage" class="message" role="status"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Resultado</h2>
+      <div class="actions">
+        <button id="optimize" class="primary">Calcular la compra más barata</button>
+        <span id="optimizeMessage" class="message" role="status"></span>
+      </div>
+      <div id="results"></div>
+    </section>
+  </main>
+  <script src="lib/core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
