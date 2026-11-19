@@ -17,10 +17,18 @@
   status.style.margin = '6px 0 10px';
   const button = document.createElement('button');
   button.style.cssText = 'width:100%;padding:8px;border:0;border-radius:6px;background:#3b82f6;color:#fff;font-weight:600;cursor:pointer';
-  panel.append(title, status, button);
+  const hint = document.createElement('div');
+  hint.style.cssText = 'margin:0 0 10px;color:#4ade80';
+  const calcNow = document.createElement('button');
+  calcNow.textContent = 'Calcular ya con lo revisado';
+  calcNow.style.cssText = 'width:100%;margin-top:6px;padding:6px;border:1px solid #3b82f6;border-radius:6px;' +
+    'background:transparent;color:#93c5fd;cursor:pointer';
+  calcNow.onclick = () => { chrome.runtime.sendMessage({ type: 'openResult' }); };
+  panel.append(title, status, hint, button, calcNow);
   document.body.appendChild(panel);
 
   const offerKey = (slug) => `offers:${slug}`;
+  const euro = (n) => n.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 
   async function pendingWants() {
     const stored = await chrome.storage.local.get(wants.map((w) => offerKey(w.slug)));
@@ -37,8 +45,10 @@
     if (!pending.length) {
       button.textContent = 'Calcular la compra';
       button.onclick = () => { chrome.runtime.sendMessage({ type: 'openResult' }); };
+      calcNow.style.display = 'none';
       return;
     }
+    calcNow.style.display = '';
     button.textContent = `Siguiente: ${pending[0].name} (quedan ${pending.length})`;
     button.onclick = () => { location.href = CMCore.cardUrl(pending[0].slug); };
   }
@@ -65,7 +75,30 @@
 
   title.textContent = currentWant.name;
 
+  // Resalta la oferta que la compra optimizada indica comprar en esta carta.
+  const { lastPlan } = await chrome.storage.local.get('lastPlan');
+  const planned = lastPlan ? lastPlan.add.filter((a) => a.slug === currentWant.slug) : [];
+  let scrolled = false;
+  function highlightPlanned() {
+    if (!planned.length) return;
+    const found = planned.map((a) => ({ a, row: document.getElementById(`articleRow${a.offerId}`) }));
+    for (const { row } of found) {
+      if (row) {
+        row.style.outline = '3px solid #22c55e';
+        row.style.outlineOffset = '-3px';
+      }
+    }
+    hint.textContent = 'Compra optimizada: ' + found.map(({ a, row }) =>
+      `${a.qty} × de ${a.seller} a ${euro(a.price)}${row ? ' (resaltada en verde)' : ' (no aparece ahora en esta página)'}`).join('; ');
+    const first = found.find((f) => f.row);
+    if (first && !scrolled) {
+      first.row.scrollIntoView({ block: 'center' });
+      scrolled = true;
+    }
+  }
+
   async function capture() {
+    highlightPlanned();
     const result = CMParser.parsePage(document);
     const failed = result.rows - result.offers.length;
     if (result.rows === 0) {

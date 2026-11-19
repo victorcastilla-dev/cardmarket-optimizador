@@ -39,18 +39,26 @@ async function importWizard(parsed) {
 
   // Un resultado nuevo del Wizard invalida las ofertas capturadas antes.
   if (!all.wizard || all.wizard.id !== wizard.id) {
-    await chrome.storage.local.remove(Object.keys(all).filter((key) => key.startsWith('offers:')));
+    await chrome.storage.local.remove(['lastPlan',
+      ...Object.keys(all).filter((key) => key.startsWith('offers:') || key.startsWith('seller:'))]);
   }
+  const sellerQueue = CMCore.sellersToCheck(wizard);
   await chrome.storage.local.set({
     wizard,
     wants,
+    sellerQueue,
     productNames: names,
     listText: wants.map((want) => `${want.qty} ${want.name}`).join('\n'),
   });
 
-  const stored = await chrome.storage.local.get(wants.map((want) => `offers:${want.slug}`));
-  const next = wants.find((want) => want.review && !stored[`offers:${want.slug}`]);
-  await chrome.tabs.create({ url: next ? CMCore.cardUrl(next.slug) : `${APP_URL}#calcular` });
+  // Primero los vendedores grandes (una página cubre todas tus cartas), después las fichas pendientes.
+  const stored = await chrome.storage.local.get(null);
+  const nextSeller = sellerQueue.find((q) => !stored[`seller:${q.seller}`]);
+  const nextCard = wants.find((want) => want.review && !stored[`offers:${want.slug}`]);
+  let url = `${APP_URL}#calcular`;
+  if (nextSeller) url = CMCore.sellerOffersUrl(nextSeller.url, stored.wantslistId);
+  else if (nextCard) url = CMCore.cardUrl(nextCard.slug);
+  await chrome.tabs.create({ url });
 }
 
 chrome.action.onClicked.addListener(() => {

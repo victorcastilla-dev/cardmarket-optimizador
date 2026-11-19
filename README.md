@@ -8,8 +8,10 @@ Extensión para Chrome y Edge que mejora el resultado del **Shopping Wizard** de
 
 1. Ejecutas el Shopping Wizard en Cardmarket como siempre.
 2. En la página de resultados aparece un panel. Al pulsar **Optimizar**, la extensión lee los pedidos, los precios y los gastos de envío reales.
-3. Te abre solo las cartas que merece la pena revisar: las de pedidos con una sola carta o en los que el envío cuesta más que las cartas. Pasas de una a otra con el botón **Siguiente**.
-4. En la última carta, **Calcular la compra** busca la combinación más barata y te muestra qué cartas quitar y añadir respecto al Wizard.
+3. Primero te abre la página de ofertas de los 4 vendedores del Wizard con más inventario, filtrada por tu lista de wants. Así ve de una vez qué otras cartas tuyas tienen y si conviene juntarlas en su pedido. La primera vez tendrás que elegir tu lista de wants en el panel.
+4. Después te abre las fichas de las cartas que merece la pena revisar: las de pedidos con una sola carta o en los que el envío cuesta más que las cartas. Pasas de una página a otra con el botón **Siguiente**.
+5. En la última carta, **Calcular la compra** busca la combinación más barata. Si quieres parar antes, cada ficha tiene el botón **Calcular ya con lo revisado**.
+6. Para dejar la compra en el carrito, vuelve a la página del Wizard y pulsa **Desmarcar** en el panel para quitar las cartas sustituidas. Las cartas nuevas aparecen resaltadas en verde en la página donde se encontraron.
 
 Las cartas que no revisas mantienen la oferta del Wizard, así que el resultado nunca es peor que el original salvo por la regla del idioma (ver abajo).
 
@@ -42,7 +44,8 @@ Tras actualizar el código, pulsa **Recargar** en la tarjeta de la extensión.
 
 ## Limitaciones
 
-- Solo considera los vendedores que aparecen en las ofertas cargadas de cada ficha. Puede existir una combinación mejor con vendedores que no se muestran.
+- Solo considera los vendedores que aparecen en las ofertas cargadas de cada ficha y los 4 vendedores grandes revisados. Puede existir una combinación mejor con vendedores que no se muestran.
+- En la página de cada vendedor solo lee la página abierta (ordenada de más barata a más cara). Si tiene más páginas, el panel ofrece abrir la siguiente.
 - El envío de pedidos de más de 25 € es una estimación si el Wizard no incluye ningún pedido así. Puedes ajustar las tarifas en la página del optimizador.
 - No revisa los pedidos de varias cartas en los que el envío cuesta menos que las cartas.
 - Si Cardmarket cambia el diseño de sus páginas, puede dejar de leerlas. Los selectores están en [lib/parser.js](lib/parser.js) y [lib/wizard.js](lib/wizard.js).
@@ -55,6 +58,8 @@ Tras actualizar el código, pulsa **Recargar** en la tarjeta de la extensión.
 | `manifest.json` | Configuración de la extensión (Manifest V3) |
 | `wizard-content.js` | Panel en la página de resultados del Wizard |
 | `content.js` | Panel en las fichas de carta: captura ofertas y pasa a la siguiente |
+| `seller-content.js` | Panel en las ofertas de un vendedor filtradas por tu lista de wants |
+| `lib/seller.js` | Lectura de las ofertas de un vendedor |
 | `background.js` | Importa el resultado del Wizard y traduce los nombres con Scryfall |
 | `app.html`, `app.js`, `app.css` | Página del optimizador con el resultado |
 | `solver-worker.js` | Ejecuta el cálculo en segundo plano |

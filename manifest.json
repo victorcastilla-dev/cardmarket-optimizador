@@ -17,6 +17,11 @@
       "matches": ["https://www.cardmarket.com/*/Magic/Wants/ShoppingWizard/Results/*"],
       "js": ["lib/core.js", "lib/wizard.js", "wizard-content.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.cardmarket.com/*/Magic/Users/*/Offers/Singles*"],
+      "js": ["lib/core.js", "lib/wizard.js", "lib/seller.js", "seller-content.js"],
+      "run_at": "document_idle"
     }
   ],
   "content_security_policy": {

@@ -17,8 +17,11 @@ function renderWizardSummary() {
     return;
   }
   const { totals } = wizard;
-  box.textContent = `Wizard importado: ${totals.cards} cartas, ${totals.orders} pedidos, ${euro(totals.total)} ` +
-    `(${euro(totals.shipping)} de envío). Hay que revisar ${toReview().length} cartas.`;
+  const cards = wizard.orders.reduce((sum, order) => sum + order.cards, 0);
+  const soldOut = (wizard.soldOut || []).reduce((sum, s) => sum + s.count, 0);
+  box.textContent = `Wizard importado: ${cards} cartas, ${totals.orders} pedidos, ${euro(totals.total)} ` +
+    `(${euro(totals.shipping)} de envío). Hay que revisar ${toReview().length} cartas.` +
+    (soldOut ? ` Atención: ${soldOut} cartas ya no están a la venta y no se incluyen; vuelve a ejecutar el Wizard para comprarlas.` : '');
 }
 
 function el(tag, props = {}, ...children) {
@@ -34,6 +37,21 @@ async function loadOffers() {
     if (stored[offerKey(w.slug)]) bySlug[w.slug] = stored[offerKey(w.slug)];
   }
   return bySlug;
+}
+
+// Ofertas leídas en las páginas de vendedores, añadidas a las de cada carta.
+async function withSellerOffers(offers) {
+  const all = await chrome.storage.local.get(null);
+  const merged = {};
+  for (const [slug, entry] of Object.entries(offers)) merged[slug] = { ...entry, offers: [...entry.offers] };
+  for (const [key, value] of Object.entries(all)) {
+    if (!key.startsWith('seller:')) continue;
+    for (const offer of value.offers) {
+      if (!merged[offer.slug]) merged[offer.slug] = { offers: [], at: value.at };
+      merged[offer.slug].offers.push(offer);
+    }
+  }
+  return merged;
 }
 
 async function renderCapture() {
@@ -122,23 +140,29 @@ function totalBox(label, value, className = '') {
     el('span', { textContent: label }), el('strong', { textContent: value }));
 }
 
-function renderChanges(plan) {
-  const { add, remove } = CMCore.planChanges(plan, wizard);
+function renderChanges(changes, plan) {
+  const { add, remove } = changes;
   if (!add.length && !remove.length) {
     return el('p', { className: 'message', textContent:
       'No hay una compra mejor con estas ofertas. Añade al carrito el resultado del Wizard tal cual.' });
   }
+  const wizardLink = el('a', { href: wizard.url, textContent: 'el resultado del Wizard', target: '_blank', rel: 'noopener' });
   const steps = el('ol', {},
-    el('li', { textContent: 'En la página del Wizard, pulsa Añadir al carrito.' }),
-    ...remove.map((r) => el('li', { textContent: `Quita del carrito ${r.cardName} de ${r.seller} (${euro(r.price)}).` })),
+    el('li', {}, 'Abre ', wizardLink,
+      `, pulsa «Desmarcar ${remove.length} cartas» en el panel y después «Añadir al carrito».`),
     ...add.map((a) => el('li', {},
-      `Añade ${a.qty} × ${a.cardName} de `,
-      el('a', { href: a.sellerUrl, textContent: a.seller, target: '_blank', rel: 'noopener' }),
-      ` (${euro(a.price)}).`)));
-  return el('div', {}, el('h3', { textContent: 'Qué cambiar respecto al Wizard' }), steps);
+      `Añade ${a.qty} × `,
+      el('a', { href: a.pageUrl || CMCore.cardUrl(a.slug), textContent: a.cardName, target: '_blank', rel: 'noopener' }),
+      ` de ${a.seller} (${euro(a.price)}). La oferta aparecerá resaltada en verde.`)));
+  return el('div', {},
+    el('h3', { textContent: 'Cómo dejar la compra en el carrito' }),
+    steps,
+    el('p', { className: 'message', textContent:
+      `Al terminar, las cartas del carrito deben sumar ${euro(plan.cardsTotal)}. ` +
+      `Se sustituyen: ${remove.map((r) => `${r.cardName} de ${r.seller}`).join(', ')}.` }));
 }
 
-function renderResults(plan, baseline, model, status) {
+function renderResults(plan, baseline, model, status, changes) {
   const results = $('results');
   results.replaceChildren();
   const reference = wizard ? wizard.totals.total : baseline.total;
@@ -169,7 +193,7 @@ function renderResults(plan, baseline, model, status) {
       `${flagged.length} cartas no cumplen tus condiciones: ` +
       flagged.map((item) => `${item.cardName} (${CMCore.ruleIssues(item.offer).join(', ')})`).join(', ') + '.' }));
   }
-  if (wizard) results.append(renderChanges(plan));
+  if (changes) results.append(renderChanges(changes, plan));
 
   for (const order of plan.orders) {
     const rows = order.items.map((item) => el('tr', {},
@@ -194,7 +218,8 @@ async function optimize() {
   $('optimizeMessage').textContent = 'Calculando…';
   try {
     const offers = await loadOffers();
-    const pool = wizard ? CMCore.offersWithWizard(wants, offers, wizard) : offers;
+    const captured = await withSellerOffers(offers);
+    const pool = wizard ? CMCore.offersWithWizard(wants, captured, wizard) : captured;
     const rates = CMCore.withLearnedShipping(settings, wizard);
     const model = CMCore.buildModel(wants, pool, rates);
     if (!model.needs.length) throw new Error('No hay ofertas válidas capturadas.');
@@ -203,7 +228,19 @@ async function optimize() {
       throw new Error(`No se pudo resolver (${solution.status}).`);
     }
     const plan = CMCore.interpretSolution(solution.primal, model, rates);
-    renderResults(plan, CMCore.cheapestPerCard(model, rates), model, solution.status);
+    let changes = null;
+    if (wizard) {
+      const raw = CMCore.planChanges(plan, wizard);
+      changes = { remove: raw.remove, add: raw.add.map((a) => ({ ...a, slug: model.needs[a.cardIndex].slug })) };
+      // Los paneles de Cardmarket usan este plan para desmarcar y resaltar ofertas.
+      await chrome.storage.local.set({ lastPlan: {
+        wizardId: wizard.id,
+        remove: changes.remove.map((r) => r.articleId),
+        add: changes.add,
+        cardsTotal: plan.cardsTotal,
+      } });
+    }
+    renderResults(plan, CMCore.cheapestPerCard(model, rates), model, solution.status, changes);
     const pending = toReview().filter((w) => !offers[w.slug]).length;
     const stale = Object.values(offers).some((o) => Date.now() - o.at > STALE_MS);
     const notes = [];
