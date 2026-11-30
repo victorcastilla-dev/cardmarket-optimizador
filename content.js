@@ -37,7 +37,8 @@
 
   function findWant() {
     const aliased = aliases[urlSlug];
-    return wants.find((w) => w.slug.toLowerCase() === urlSlug || w.slug === aliased);
+    const key = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return wants.find((w) => key(w.slug) === key(urlSlug) || w.slug === aliased);
   }
 
   async function showNextButton() {

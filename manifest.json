@@ -1,11 +1,26 @@
 {
   "manifest_version": 3,
   "name": "Optimizador de compra para Cardmarket",
-  "version": "0.2.0",
-  "description": "Mejora el resultado del Shopping Wizard de Cardmarket juntando pedidos para pagar menos envío.",
+  "short_name": "Optimizador CM",
+  "version": "1.0.0",
+  "description": "Mejora el resultado del Shopping Wizard de Cardmarket juntando pedidos para pagar menos envío. Extensión no oficial.",
+  "minimum_chrome_version": "111",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "permissions": ["storage"],
   "host_permissions": ["https://api.scryfall.com/*"],
-  "action": { "default_title": "Abrir optimizador" },
+  "action": {
+    "default_title": "Abrir optimizador",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
   "background": { "service_worker": "background.js" },
   "content_scripts": [
     {

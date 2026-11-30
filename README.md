@@ -35,6 +35,13 @@ Las reglas están en [lib/core.js](lib/core.js).
 
 Tras actualizar el código, pulsa **Recargar** en la tarjeta de la extensión.
 
+## Publicar en las tiendas
+
+1. Sube el número de `version` en `manifest.json`.
+2. Genera el paquete: `powershell -ExecutionPolicy Bypass -File build.ps1`. Crea `dist/optimizador-cardmarket-<versión>.zip` solo con los archivos de la extensión.
+3. Sube ese ZIP a [Chrome Web Store](https://chrome.google.com/webstore/devconsole) o a [Edge Add-ons](https://partner.microsoft.com/dashboard/microsoftedge/overview).
+4. Rellena la ficha con los textos de [store/ficha-tienda.md](store/ficha-tienda.md) y enlaza la [política de privacidad](PRIVACY.md).
+
 ## Privacidad
 
 - Todo se guarda en el almacenamiento local del navegador. No hay servidor propio.
@@ -70,6 +77,8 @@ Tras actualizar el código, pulsa **Recargar** en la tarjeta de la extensión.
 
 La compra óptima se calcula como un problema de programación lineal entera: elige cuántas copias comprar de cada oferta y qué tarifa de envío paga cada vendedor, minimizando precio más envíos.
 
-## Licencias de terceros
+## Licencia
 
-El solver de `vendor/` se distribuye con licencia MIT. Ver [vendor/HIGHS-LICENSE.txt](vendor/HIGHS-LICENSE.txt).
+Software propietario de uso gratuito. Puedes instalarlo, usarlo y modificarlo para tu uso privado, pero no venderlo, redistribuirlo, publicarlo en otras tiendas ni incluirlo en productos o servicios comerciales sin permiso escrito del titular. Ver [LICENSE](LICENSE).
+
+El solver de `vendor/` es de terceros y se distribuye con su propia licencia MIT. Ver [vendor/HIGHS-LICENSE.txt](vendor/HIGHS-LICENSE.txt).

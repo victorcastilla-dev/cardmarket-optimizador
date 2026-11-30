@@ -1,0 +1,74 @@
+LICENCIA DE USO — Optimizador de compra para Cardmarket
+
+Copyright (c) 2026 [NOMBRE DEL TITULAR]. Todos los derechos reservados.
+
+Este software (la extensión «Optimizador de compra para Cardmarket», su código
+fuente, iconos y documentación) es propiedad de su titular y se distribuye bajo
+las condiciones siguientes. Usarlo implica aceptarlas.
+
+1. Uso permitido
+   Cualquier persona puede instalar y usar el software de forma gratuita, para
+   fines personales o profesionales, y modificarlo para su propio uso privado.
+
+2. Usos prohibidos
+   Sin permiso previo y por escrito del titular, no está permitido:
+   a) vender, alquilar, licenciar o sublicenciar el software, total o
+      parcialmente, ni cobrar por su uso, instalación o acceso;
+   b) redistribuir copias del software, modificadas o no, ni publicarlo en
+      tiendas de extensiones, repositorios u otros canales de distribución;
+   c) incluir el software o partes de su código en productos o servicios
+      comerciales, ni ofrecer servicios de pago basados en él;
+   d) eliminar o alterar este aviso de copyright y licencia.
+
+3. Componentes de terceros
+   La carpeta «vendor» contiene HiGHS y highs-js, que se distribuyen bajo su
+   propia licencia MIT (vendor/HIGHS-LICENSE.txt). Esta licencia no se aplica
+   a esos componentes.
+
+4. Marcas
+   El software no es oficial ni está afiliado a Cardmarket (Sammelkartenmarkt
+   GmbH & Co. KG) ni a Wizards of the Coast. Sus nombres y marcas pertenecen a
+   sus respectivos titulares.
+
+5. Sin garantía
+   El software se proporciona «tal cual», sin garantías de ningún tipo,
+   expresas o implícitas, incluidas las de comerciabilidad, idoneidad para un
+   fin concreto o exactitud de los cálculos. El titular no será responsable de
+   ningún daño, pérdida económica o reclamación derivados del uso del software.
+   Comprueba siempre el total del carrito antes de pagar.
+
+6. Terminación
+   El incumplimiento de estas condiciones extingue automáticamente el permiso
+   de uso.
+
+Para solicitar permisos distintos de los indicados, contacta con el titular a
+través del repositorio del proyecto.
+
+En caso de discrepancia entre esta versión y la traducción inglesa, prevalece
+la versión en español.
+
+--------------------------------------------------------------------------------
+
+LICENSE — Optimizador de compra para Cardmarket (English translation)
+
+Copyright (c) 2026 [NOMBRE DEL TITULAR]. All rights reserved.
+
+1. Permitted use: anyone may install and use the software free of charge, for
+   personal or professional purposes, and modify it for their own private use.
+2. Prohibited use, without the holder's prior written permission: selling,
+   renting, licensing or sublicensing the software or any part of it, or
+   charging for its use, installation or access; redistributing copies,
+   modified or not, or publishing it in extension stores, repositories or other
+   distribution channels; including the software or its code in commercial
+   products or services, or offering paid services based on it; removing or
+   altering this copyright and license notice.
+3. Third-party components in the "vendor" folder (HiGHS and highs-js) are
+   distributed under their own MIT license (vendor/HIGHS-LICENSE.txt) and are
+   not covered by this license.
+4. The software is unofficial and not affiliated with Cardmarket
+   (Sammelkartenmarkt GmbH & Co. KG) or Wizards of the Coast.
+5. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. The holder
+   shall not be liable for any damage, financial loss or claim arising from its
+   use.
+6. Any breach of these terms automatically terminates the permission to use the
+   software.

@@ -52,21 +52,20 @@
   // Guarda las ofertas de las cartas de tu compra. Las páginas siguientes se suman a las anteriores.
   const order = stored.wizard && stored.wizard.orders.find((o) => o.seller === page.seller);
   const country = order ? order.country : page.country;
-  const slugs = new Map(wants.map((w) => [w.slug.toLowerCase(), w.slug]));
-  const matched = page.offers
-    .filter((o) => slugs.has(o.cardSlug.toLowerCase()))
-    .map((o) => ({
-      ...o, slug: slugs.get(o.cardSlug.toLowerCase()), seller: page.seller, sellerUrl: page.sellerUrl,
-      country, pageUrl: location.href,
-    }));
+  const matched = CMSeller.matchOffers(page, wants, { country, pageUrl: location.href });
   const key = `seller:${page.seller}`;
-  const previous = stored[key] ? stored[key].offers.filter((o) => !matched.some((m) => m.id === o.id)) : [];
-  await chrome.storage.local.set({ [key]: { at: Date.now(), offers: [...previous, ...matched] } });
+  const offers = CMSeller.mergeOffers(stored[key] && stored[key].offers, matched);
+  await chrome.storage.local.set({ [key]: { at: Date.now(), offers } });
 
   const cards = new Set(matched.map((m) => m.slug)).size;
   const others = page.offers.length - matched.length;
   status.textContent = `${matched.length} ofertas de ${cards} cartas de tu compra en esta página` +
     (others ? ` (${others} de otras cartas de tu lista).` : '.');
+  if (page.trackedOnly) {
+    const settings = stored.settings || CMCore.DEFAULT_SETTINGS;
+    status.textContent += ` Solo envía con seguimiento: se calcula con un envío estimado de ` +
+      `${euro(CMCore.trackedShippingCost(country, settings))}.`;
+  }
   if (page.rows > page.offers.length) {
     status.textContent += ` Atención: ${page.rows - page.offers.length} filas sin leer.`;
     status.style.color = '#fbbf24';

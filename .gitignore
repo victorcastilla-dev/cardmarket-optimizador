@@ -9,6 +9,7 @@ desktop.ini
 *.swp
 
 # Extensión empaquetada y su clave privada (nunca subir la .pem)
+dist/
 *.crx
 *.pem
 *.zip
